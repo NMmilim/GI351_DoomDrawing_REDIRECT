@@ -9,7 +9,8 @@ public enum UpgradeType
     FireRate,
     WalkSpeed,
     HomingRicochet,
-    MagazineCapacity
+    MagazineCapacity,
+    Damage
 }
 
 public enum UpgradeRarity
@@ -68,10 +69,11 @@ public class UpgradeDefinition
             case UpgradeType.WalkSpeed:        u = ScriptableObject.CreateInstance<WalkSpeedUpgrade>(); break;
             case UpgradeType.MagazineCapacity: u = ScriptableObject.CreateInstance<MagazineCapacityUpgrade>(); break;
             case UpgradeType.HomingRicochet:   u = ScriptableObject.CreateInstance<HomingRicochetUpgrade>(); break;
+            case UpgradeType.Damage:           u = ScriptableObject.CreateInstance<Upg_dmg>(); break;
             default:                           u = ScriptableObject.CreateInstance<Upg_dmg>(); break;
         }
         u.title       = title;
-        u.description = description;
+        u.description = description;    
         u.rarity      = rarity;
         u.weight      = weight;
         u.maxStacks   = maxStacks;
@@ -131,6 +133,10 @@ public class UpgradeManager : MonoBehaviour
     public Color epicColor      = new Color(0.70f, 0.35f, 1.00f);
     public Color legendaryColor = new Color(1.00f, 0.75f, 0.15f);
 
+    [Header("Input")]
+    [Tooltip("Disable the 1/2/3 keyboard shortcuts. Upgrade cards remain clickable.")]
+    public bool disableUpgradeKeybind;
+
     public bool IsOpen { get; private set; }
 
     /// <summary>Frame the screen closed. Gameplay scripts ignore input on that frame
@@ -146,8 +152,24 @@ public class UpgradeManager : MonoBehaviour
 
     private void Awake()
     {
+        if (Instance != null && Instance != this)
+        {
+            enabled = false;
+            return;
+        }
+
+        if (panel == null || cards == null || cards.Length == 0)
+        {
+            Debug.LogWarning(
+                $"[UpgradeManager] Ignoring unconfigured instance on {name}. " +
+                "Assign panel and cards only on the gameplay UpgradeManager.");
+
+            enabled = false;
+            return;
+        }
+
         Instance = this;
-        if (panel != null) panel.SetActive(false);
+        panel.SetActive(false);
     }
 
     private void OnDestroy()
@@ -157,10 +179,24 @@ public class UpgradeManager : MonoBehaviour
 
     private void Update()
     {
-        if (!IsOpen) return;
-        if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1)) Pick(0);
-        else if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2)) Pick(1);
-        else if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3)) Pick(2);
+        if (!IsOpen || disableUpgradeKeybind)
+            return;
+
+        if (Input.GetKeyDown(KeyCode.Alpha1)
+            || Input.GetKeyDown(KeyCode.Keypad1))
+        {
+            Pick(0);
+        }
+        else if (Input.GetKeyDown(KeyCode.Alpha2)
+                 || Input.GetKeyDown(KeyCode.Keypad2))
+        {
+            Pick(1);
+        }
+        else if (Input.GetKeyDown(KeyCode.Alpha3)
+                 || Input.GetKeyDown(KeyCode.Keypad3))
+        {
+            Pick(2);
+        }
     }
 
     // -----------------------------------------------------------------
@@ -209,20 +245,28 @@ public class UpgradeManager : MonoBehaviour
 
     public void Pick(int index)
     {
-        if (!IsOpen || index < 0 || index >= _offered.Count) return;
+        if (!IsOpen || index < 0 || index >= _offered.Count)
+            return;
 
         UpgradeDefinition def = _offered[index];
+
         Apply(def);
 
-        _stacks.TryGetValue(def.type, out int n);
-        _stacks[def.type] = n + 1;
+        _stacks.TryGetValue(def.type, out int stackCount);
+        _stacks[def.type] = stackCount + 1;
 
         SoundManager.Instance?.PlaySound2D("Upgrade_Pick");
 
-        panel.SetActive(false);
         IsOpen = false;
         LastClosedFrame = Time.frameCount;
-        Time.timeScale = 1f;
+
+        bool gameIsPaused = GameManager.Instance != null
+            && GameManager.Instance.pause;
+
+        Time.timeScale = gameIsPaused ? 0f : 1f;
+
+        if (panel != null)
+            panel.SetActive(false);
 
         OnUpgradePicked?.Invoke(def);
     }

@@ -150,16 +150,35 @@ public class Enemy_Close : EnemyBase
         if (_attackTimer > 0f)
             _attackTimer -= Time.deltaTime;
 
-        // Pathfind towards player
-        SetDestination(_player.position);
         UpdateRotation();
 
-        // Check if player is within attack range
-        float distToPlayer = Vector2.Distance(transform.position, _player.position);
-        if (distToPlayer <= attackRange && _attackTimer <= 0f)
+        if (IsPlayerNearWall())
         {
-            EnterWindup();
+            StopBecausePlayerIsNearWall();
+            return;
         }
+
+        float distToPlayer = Vector2.Distance(
+            transform.position,
+            _player.position);
+
+        // Stay in place while the player is within melee range.
+        // This prevents the enemy from pushing the player after an attack.
+        if (distToPlayer <= attackRange)
+        {
+            StopMoving();
+
+            if (_rb != null)
+                _rb.linearVelocity = Vector2.zero;
+
+            if (_attackTimer <= 0f)
+                EnterWindup();
+
+            return;
+        }
+
+        // Only chase when the player is outside melee range.
+        SetDestination(_player.position);
     }
 
     private void EnterWindup()
@@ -279,20 +298,56 @@ public class Enemy_Close : EnemyBase
     /// </summary>
     private void SpawnHitboxCone()
     {
-        GameObject hitbox;
         if (hitboxPrefab != null)
         {
-            hitbox = Instantiate(hitboxPrefab, transform.position, transform.rotation);
-            hitbox.name = "hitbox";
+            MeleeHitbox prefabHitbox = hitboxPrefab.GetComponent<MeleeHitbox>();
+
+            if (prefabHitbox == null)
+            {
+                Debug.LogError(
+                    $"Enemy '{name}' has an invalid hitboxPrefab. " +
+                    "It must contain a MeleeHitbox component. " +
+                    "Using the procedural hitbox instead.");
+
+                SpawnProceduralHitbox();
+                return;
+            }
+
+            GameObject hitboxObject = Instantiate(
+                hitboxPrefab,
+                transform.position,
+                transform.rotation);
+
+            hitboxObject.name = "hitbox";
+
+            MeleeHitbox hitbox = hitboxObject.GetComponent<MeleeHitbox>();
+            hitbox.Init(
+                swingRange,
+                swingAngle,
+                damage,
+                hitboxDuration,
+                hitboxColor);
+
+            return;
         }
-        else
-        {
-            hitbox = new GameObject("hitbox");
-            hitbox.transform.position = transform.position;
-            hitbox.transform.rotation = transform.rotation;
-            MeleeHitbox mb = hitbox.AddComponent<MeleeHitbox>();
-            mb.Init(swingRange, swingAngle, damage, hitboxDuration, hitboxColor);
-        }
+
+        SpawnProceduralHitbox();
+    }
+
+    private void SpawnProceduralHitbox()
+    {
+        GameObject hitboxObject = new GameObject("hitbox");
+        hitboxObject.transform.SetPositionAndRotation(
+            transform.position,
+            transform.rotation);
+
+        MeleeHitbox hitbox = hitboxObject.AddComponent<MeleeHitbox>();
+        hitbox.Init(
+            swingRange,
+            swingAngle,
+            damage,
+            hitboxDuration,
+            hitboxColor);
     }
 
     private void BuildConeMesh(Mesh mesh, float coneAngle, float coneRadius, int resolution)

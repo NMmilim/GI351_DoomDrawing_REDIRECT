@@ -142,7 +142,7 @@ public class Shooting : MonoBehaviour
         float interval = PlayerManagement.Instance != null ? PlayerManagement.Instance.fireInterval : 0.25f;
         _nextShotTime = Time.time + interval;
 
-        Instantiate(bulletPrefab, firepos.position, transform.rotation);
+        Instantiate(bulletPrefab, firepos.position, firepos.rotation);
         AnimatorUtil.Trigger(gunAnimator, fireTrigger);
 
         SoundManager.Instance?.PlaySound3D("Pistol_Fire", firepos.position);

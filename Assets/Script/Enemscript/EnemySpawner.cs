@@ -150,8 +150,6 @@ public class EnemySpawner : MonoBehaviour
                 if (waitForWaveClear)
                     yield return new WaitUntil(WaveIsCleared);
 
-                bool hasNextWave = waveIdx < waves.Length - 1 || loopWaves;
-
                 // ---- Wave cleared: coins + upgrade pick -------------------
                 if (waitForWaveClear)
                 {
@@ -159,18 +157,28 @@ public class EnemySpawner : MonoBehaviour
                     if (GameManager.Instance != null) GameManager.Instance.OnWaveCleared(clearedNumber);
 
                     // Game pauses while the screen is open; WaitUntil still runs at timeScale 0.
-                    if (offerUpgradesBetweenWaves && hasNextWave && UpgradeManager.Instance != null
+                    if (offerUpgradesBetweenWaves
+                        && UpgradeManager.Instance != null
                         && UpgradeManager.Instance.ShowChoices(clearedNumber))
                     {
-                        yield return new WaitUntil(() => UpgradeManager.Instance == null || !UpgradeManager.Instance.IsOpen);
+                        yield return new WaitUntil(
+                            () => UpgradeManager.Instance == null
+                                || !UpgradeManager.Instance.IsOpen);
                     }
                 }
 
-                if (hasNextWave)
+                if (waveIdx < waves.Length - 1 || loopWaves)
                 {
-                    float waitTime = (wave.customDelayAfterWave >= 0f) ? wave.customDelayAfterWave : delayBetweenWaves;
-                    Debug.Log($"[EnemySpawner] {wave.waveName} complete. Next wave in {waitTime}s.");
-                    if (waitTime > 0f) yield return new WaitForSeconds(waitTime);
+                    float waitTime = (wave.customDelayAfterWave >= 0f)
+                        ? wave.customDelayAfterWave
+                        : delayBetweenWaves;
+
+                    Debug.Log(
+                        $"[EnemySpawner] {wave.waveName} complete. " +
+                        $"Next wave in {waitTime}s.");
+
+                    if (waitTime > 0f)
+                        yield return new WaitForSeconds(waitTime);
                 }
             }
 
@@ -277,6 +285,7 @@ public class EnemySpawner : MonoBehaviour
     }
 #endif
 }
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Helper: SpawnerDeathNotifier

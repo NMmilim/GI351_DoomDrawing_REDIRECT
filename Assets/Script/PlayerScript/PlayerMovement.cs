@@ -1,26 +1,50 @@
 using UnityEngine;
 
+[RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(Collider2D))]
 public class PlayerMovement : Player
 {
     public GameObject bullet;
     public Rigidbody2D rb;
 
+    [Header("Turning")]
+    [SerializeField] private Transform bodyPivot;
+    [SerializeField] private Vector3 pivotOffset;
+
     public void Start()
     {
         rb = GetComponent<Rigidbody2D>();
+
+        Collider2D bodyCollider = GetComponent<Collider2D>();
+        if (bodyCollider != null)
+            bodyCollider.isTrigger = false;
+
+        rb.bodyType = RigidbodyType2D.Dynamic;
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
+        rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+
+        if (bodyPivot == null)
+            bodyPivot = transform;
+
+        bodyPivot.localPosition = pivotOffset;
     }
 
     public void Update()
     {
         if (Time.timeScale == 0f) return;
 
-        Vector3 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-        mousePosition.z = 0f;
+        Aim();
+    }
 
-        Vector3 direction = (mousePosition - transform.position).normalized;
+    private void Aim()
+    {
+        Vector3 mousePosition = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        mousePosition.z = bodyPivot.position.z;
+
+        Vector3 direction = mousePosition - bodyPivot.position;
         float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
 
-        transform.rotation = Quaternion.Euler(0f, 0f, angle - 90f);
+        bodyPivot.rotation = Quaternion.Euler(0f, 0f, angle - 90f);
     }
 
     public void FixedUpdate()
@@ -35,10 +59,19 @@ public class PlayerMovement : Player
         }
 
         float horizontal = Input.GetAxis("Horizontal");
-        float vertical   = Input.GetAxis("Vertical");
+        float vertical = Input.GetAxis("Vertical");
 
-        // speed = base + permanent + in-run upgrades; speedMultiplier = temporary slow (railgun charge)
-        rb.linearVelocity = new Vector2(horizontal, vertical) * (pm.speed * pm.speedMultiplier);
+        rb.linearVelocity = new Vector2(horizontal, vertical)
+            * (pm.speed * pm.speedMultiplier);
+    }
+
+    private void OnTriggerEnter2D(Collider2D col)
+    {
+        Player player = col.GetComponent<Player>();
+
+        if (player != null)
+        {
+        }
     }
 }
 

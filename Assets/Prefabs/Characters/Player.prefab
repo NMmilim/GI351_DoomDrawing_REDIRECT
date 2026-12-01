@@ -61,6 +61,7 @@ GameObject:
   - component: {fileID: 6388626252350342173}
   - component: {fileID: 6097726158961910661}
   - component: {fileID: 8132304896947845323}
+  - component: {fileID: 5429782837298876514}
   m_Layer: 6
   m_Name: Body
   m_TagString: Player
@@ -80,7 +81,8 @@ Transform:
   m_LocalPosition: {x: 1.7, y: -4.7, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 5384159810427250356}
   m_Father: {fileID: 3990512865045316199}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &3757176580905902817
@@ -188,6 +190,43 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 94b4411a92a71c94ebb0e6c77b98be60, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AnimationAudioBridge
+--- !u!70 &5429782837298876514
+CapsuleCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 898754098581092283}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 0
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: -0.91279286, y: -2.8810048}
+  m_Size: {x: 7.77253, y: 13.4738455}
+  m_Direction: 0
 --- !u!1 &2179881957683385051
 GameObject:
   m_ObjectHideFlags: 0
@@ -203,7 +242,7 @@ GameObject:
   - component: {fileID: 3944055259822450866}
   - component: {fileID: 586904669187408758}
   - component: {fileID: 3877476883983696221}
-  - component: {fileID: 464863913165246543}
+  - component: {fileID: 5438404451970851635}
   m_Layer: 6
   m_Name: Player
   m_TagString: Player
@@ -225,7 +264,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 8710222218228516765}
-  - {fileID: 5384159810427250356}
+  - {fileID: 7602875442080130106}
   - {fileID: 2380410519275976331}
   - {fileID: 4450963818239400558}
   m_Father: {fileID: 0}
@@ -298,6 +337,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerMovement
   bullet: {fileID: 5188104836314514803, guid: 6ef3c2b2f2397fe4185081a65abef309, type: 3}
   rb: {fileID: 9043898355282506306}
+  bodyPivot: {fileID: 8710222218228516765}
+  pivotOffset: {x: 1.15, y: -10.05, z: 0}
 --- !u!114 &3944055259822450866
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -449,8 +490,8 @@ MonoBehaviour:
   - {x: 0.5, y: -0.5, z: 0}
   - {x: 0.5, y: 0.5, z: 0}
   - {x: -0.5, y: 0.5, z: 0}
---- !u!61 &464863913165246543
-BoxCollider2D:
+--- !u!58 &5438404451970851635
+CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -483,18 +524,8 @@ BoxCollider2D:
   m_UsedByEffector: 0
   m_CompositeOperation: 0
   m_CompositeOrder: 0
-  m_Offset: {x: 0.24611282, y: -2.673376}
-  m_SpriteTilingProperty:
-    border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.5, y: 0.5}
-    oldSize: {x: 10.625, y: 19.578125}
-    newSize: {x: 10.625, y: 19.578125}
-    adaptiveTilingThreshold: 0.5
-    drawMode: 0
-    adaptiveTiling: 0
-  m_AutoTiling: 0
-  m_Size: {x: 10.92333, y: 13.043003}
-  m_EdgeRadius: 0
+  m_Offset: {x: 1.660978, y: -7.4447384}
+  m_Radius: 5.1323924
 --- !u!1 &2649192416774216033
 GameObject:
   m_ObjectHideFlags: 0
@@ -563,6 +594,86 @@ MonoBehaviour:
   minFireInterval: 0.06
   walkSpeedPerLevel: 0.5
   magazinePerLevel: 2
+--- !u!1 &5406896365062305577
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7602875442080130106}
+  - component: {fileID: 8419692808245260458}
+  - component: {fileID: 5191560946821717763}
+  - component: {fileID: 7204822512498871507}
+  m_Layer: 6
+  m_Name: BodyPivot
+  m_TagString: Player
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7602875442080130106
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5406896365062305577}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.15, y: -10.05, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3990512865045316199}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8419692808245260458
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5406896365062305577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d9238d95ab3523b499d0176f89d30ce6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Player
+--- !u!95 &5191560946821717763
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5406896365062305577}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 94a06e9595cdd034488b2e3b80763f00, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &7204822512498871507
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5406896365062305577}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 94b4411a92a71c94ebb0e6c77b98be60, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AnimationAudioBridge
 --- !u!1 &8305527537033956073
 GameObject:
   m_ObjectHideFlags: 0
@@ -588,14 +699,14 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8305527537033956073}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.118, y: 8.19, z: 0}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: -0.5819999, y: 12.889999, z: 0}
   m_LocalScale: {x: 0.019764494, y: 0.019764494, z: 0.019764494}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 2898365807244112054}
   - {fileID: 8561894167642119458}
-  m_Father: {fileID: 3990512865045316199}
+  m_Father: {fileID: 8710222218228516765}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!212 &6345590330961849376
 SpriteRenderer:

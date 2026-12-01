@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -59,27 +60,30 @@ public class MeleeHitbox : MonoBehaviour
     private void ExecuteHitCheck()
     {
         Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, range);
-        bool hasHit = false;
+        HashSet<Player> damagedPlayers = new HashSet<Player>();
 
         foreach (Collider2D col in hits)
         {
             if (col == null) continue;
-            Player player = col.GetComponent<Player>();
-            if (player != null)
+
+            Player player = col.GetComponentInParent<Player>();
+            if (player == null || damagedPlayers.Contains(player)) continue;
+
+            Vector2 toPlayer = (Vector2)player.transform.position - (Vector2)transform.position;
+
+            if (toPlayer.sqrMagnitude < 0.001f
+                || Vector2.Angle(transform.up, toPlayer.normalized) <= angle * 0.5f)
             {
-                Vector2 toPlayer = ((Vector2)player.transform.position - (Vector2)transform.position).normalized;
-                // Hitbox faces UP: check angle relative to transform.up
-                if (toPlayer.sqrMagnitude < 0.001f || Vector2.Angle(transform.up, toPlayer) <= angle * 0.5f)
-                {
-                    player.RegisterHit(damage);
-                    hasHit = true;
-                }
+                player.RegisterHit(damage);
+                damagedPlayers.Add(player);
             }
         }
 
-        if (hasHit && SoundManager.Instance != null)
+        if (damagedPlayers.Count > 0 && SoundManager.Instance != null)
         {
-            SoundManager.Instance.PlaySound3D("BulletImpactFlesh", transform.position);
+            SoundManager.Instance.PlaySound3D(
+                "BulletImpactFlesh",
+                transform.position);
         }
     }
 

@@ -11,6 +11,7 @@ using Pathfinding;
 [RequireComponent(typeof(AIPath))]
 [RequireComponent(typeof(Seeker))]
 [RequireComponent(typeof(Rigidbody2D))]
+[RequireComponent(typeof(Collider2D))]
 public abstract class EnemyBase : MonoBehaviour, IDamageable
 {
     // -----------------------------------------------------------------
@@ -38,6 +39,10 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
     [Range(1, 8)]
     public int splatsPerHit = 3;
     public float splatRadius = 0.6f;
+
+    [Header("Player Wall Safety")]
+    [Tooltip("Distance from the player at which enemies stop approaching a wall-trapped player.")]
+    [SerializeField] protected float playerWallDetectionRadius = 0.8f;
 
     // -----------------------------------------------------------------
     //  Runtime State & References
@@ -67,17 +72,22 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
         _rb     = GetComponent<Rigidbody2D>();
         _stats  = GetComponent<EnemyStats>();
 
+        Collider2D bodyCollider = GetComponent<Collider2D>();
+        if (bodyCollider != null)
+            bodyCollider.isTrigger = false;
+
         if (_ai != null)
         {
-            _ai.enableRotation = false; // Rotation is controlled by the enemy archetype / abilities
-            _ai.gravity        = Vector3.zero;
-            _ai.orientation    = OrientationMode.YAxisForward;
+            _ai.enableRotation = false;
+            _ai.gravity = Vector3.zero;
+            _ai.orientation = OrientationMode.YAxisForward;
         }
 
-        // Freeze rotation on Rigidbody2D by default so physics collisions do not spin the enemy
         if (_rb != null)
         {
+            _rb.bodyType = RigidbodyType2D.Dynamic;
             _rb.constraints = RigidbodyConstraints2D.FreezeRotation;
+            _rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         }
     }
 
@@ -185,5 +195,47 @@ public abstract class EnemyBase : MonoBehaviour, IDamageable
     public virtual bool HasArrived(float threshold = 0.35f)
     {
         return _ai != null && !_ai.pathPending && _ai.remainingDistance <= threshold;
+    }
+
+    protected bool IsPlayerNearWall()
+    {
+        if (_player == null) return false;
+
+        Collider2D[] nearbyColliders = Physics2D.OverlapCircleAll(
+            _player.position,
+            playerWallDetectionRadius);
+
+        foreach (Collider2D collider in nearbyColliders)
+        {
+            if (collider == null) continue;
+
+            Transform current = collider.transform;
+
+            while (current != null)
+            {
+                if (current.CompareTag("Wall"))
+                    return true;
+
+                current = current.parent;
+            }
+        }
+
+        return false;
+    }
+
+    protected void StopBecausePlayerIsNearWall()
+    {
+        StopMoving();
+
+        if (_rb != null)
+            _rb.linearVelocity = Vector2.zero;
+    }
+
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        Player player = other.GetComponentInParent<Player>();
+        if (player == null) return;
+
+        Debug.Log($"{name} touched the player.");
     }
 }
