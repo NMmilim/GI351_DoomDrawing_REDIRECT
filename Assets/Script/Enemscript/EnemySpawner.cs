@@ -2,26 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using Pathfinding;   // A* Pathfinding Project — for AstarPath.active.GetNearest()
-
-/// <summary>
-/// Wave-based enemy spawner for top-down 2D games.
-/// Unified single-class Wave architecture based on boss architectural feedback.
-///
-/// SETUP
-///   1. Place this script on an empty GameObject.
-///   2. Set spawnRadius so enemies appear scattered around the spawner.
-///   3. Add at least one Wave entry and assign an Enemy prefab.
-///   4. Hit Play — the spawner handles the rest.
-///
-/// NOTE: Spawn positions are snapped to the nearest walkable A* graph node,
-///       so enemies always start on valid pathfinding ground.
 /// </summary>
 public class EnemySpawner : MonoBehaviour
 {
-    // -----------------------------------------------------------------
-    //  Unified Wave Definition (Merged Wave & SpawnSet into Single Class)
-    // -----------------------------------------------------------------
-
+  
     [System.Serializable]
     public class Wave
     {
@@ -42,10 +26,9 @@ public class EnemySpawner : MonoBehaviour
         public float customDelayAfterWave = -1f;
     }
 
-    // -----------------------------------------------------------------
+   
     //  Inspector - Waves
-    // -----------------------------------------------------------------
-
+   
     [Header("Waves")]
     public Wave[] waves;
 
@@ -59,9 +42,9 @@ public class EnemySpawner : MonoBehaviour
              "Needs waitForWaveClear = true.")]
     public bool offerUpgradesBetweenWaves = true;
 
-    // -----------------------------------------------------------------
+  
     //  Inspector - Spawn Settings
-    // -----------------------------------------------------------------
+    
 
     [Header("Spawn Settings")]
     [Tooltip("List of transforms to spawn enemies at. If empty, uses the spawner's own position.")]
@@ -80,9 +63,9 @@ public class EnemySpawner : MonoBehaviour
     [Range(1f, 3f)]
     public float loopDifficultyMultiplier = 1.2f;
 
-    // -----------------------------------------------------------------
+    
     //  Inspector - Read-Only Status
-    // -----------------------------------------------------------------
+    
 
     [Header("Status (Read-Only at Runtime)")]
     [SerializeField] private int  _currentWaveIndex = 0;
@@ -91,15 +74,15 @@ public class EnemySpawner : MonoBehaviour
     [SerializeField] private bool _spawning         = false;
     [SerializeField] private bool _allWavesDone     = false;
 
-    // -----------------------------------------------------------------
+    
     //  Private
-    // -----------------------------------------------------------------
+    
 
     private readonly List<GameObject> _spawnedEnemies = new List<GameObject>();
 
-    // -----------------------------------------------------------------
-    //  Unity Messages
-    // -----------------------------------------------------------------
+    
+    
+    
 
     private void Start()
     {
@@ -112,9 +95,9 @@ public class EnemySpawner : MonoBehaviour
         StartCoroutine(RunSpawner());
     }
 
-    // -----------------------------------------------------------------
+    
     //  Spawner Coroutine
-    // -----------------------------------------------------------------
+   
 
     private IEnumerator RunSpawner()
     {
@@ -191,9 +174,9 @@ public class EnemySpawner : MonoBehaviour
         Debug.Log("[EnemySpawner] All waves complete.");
     }
 
-    // -----------------------------------------------------------------
+    
     //  Spawning
-    // -----------------------------------------------------------------
+    
 
     private void SpawnEnemy(GameObject prefab)
     {
@@ -227,10 +210,9 @@ public class EnemySpawner : MonoBehaviour
         notifier.Init(this);
     }
 
-    // -----------------------------------------------------------------
+    
     //  Wave Clear Check
-    // -----------------------------------------------------------------
-
+    
     public void OnEnemyDied()
     {
         _aliveEnemies = Mathf.Max(0, _aliveEnemies - 1);
@@ -243,18 +225,17 @@ public class EnemySpawner : MonoBehaviour
         return _spawnedEnemies.Count == 0;
     }
 
-    // -----------------------------------------------------------------
-    //  Public API
-    // -----------------------------------------------------------------
+    
+    
+   
 
     public bool IsSpawning    => _spawning;
     public bool AllWavesDone  => _allWavesDone;
     public int  CurrentWave   => _currentWaveIndex;
     public int  AliveEnemies  => _aliveEnemies;
-
-    // -----------------------------------------------------------------
+// -----------------------------------------------------------------
     //  Scene Gizmos
-    // -----------------------------------------------------------------
+    
 
 #if UNITY_EDITOR
     private void OnDrawGizmos()
@@ -287,9 +268,8 @@ public class EnemySpawner : MonoBehaviour
 }
 
 
-// ─────────────────────────────────────────────────────────────────────────────
 //  Helper: SpawnerDeathNotifier
-// ─────────────────────────────────────────────────────────────────────────────
+
 
 public class SpawnerDeathNotifier : MonoBehaviour
 {
